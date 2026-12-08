@@ -1,6 +1,9 @@
 node_modules
 dist
+.test-dist
 .env
 .env.local
 *.log
+tsconfig.tsbuildinfo
+
 

@@ -405,6 +405,7 @@ export function ColorEditorPage({
                   min={5}
                   max={95}
                   value={splitPercent}
+                  aria-label="Before and after split compare wipe"
                   onChange={(e) => setSplitPercent(Number(e.target.value))}
                   className="aaksha-slider w-full"
                   style={{

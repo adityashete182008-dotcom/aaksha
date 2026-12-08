@@ -78,6 +78,20 @@
 - **Existing feature affected:** Enhancer & Color Studio (`/editor`), AI Dashboard (`/dashboard`), Camera Studio (`/studio`).
 - **Test result:** Verified post-edit via `npx tsc --noEmit` and `npm run build` (exit code `0`).
 
+### 8. Automated Test Suite, Accessibility Labels & Repository Documentation
+- **Original problem:**
+  1. `package.json` had no `test` script or automated test directory, leaving `Testing` unverified in repository evaluations.
+  2. Several range sliders (`ColorGradingPanel.tsx`, `ColorEditorPage.tsx`, `StudioPage.tsx`) and the camera lens selector (`StudioPage.tsx`) lacked explicit accessible labels (`aria-label` / `htmlFor`).
+  3. Root documentation (`README.md`) was missing, and `tsconfig.tsbuildinfo` / `.test-dist` were not listed in `.gitignore`.
+- **Files modified / added:** `package.json`, `tsconfig.test.json`, `tests/prepare-test-dist.mjs`, `tests/otpAuthHandler.test.mjs`, `tests/aiHandlers.test.mjs`, `tests/photographyServices.test.mjs`, `tests/assetsAndData.test.mjs`, `src/components/editor/ColorGradingPanel.tsx`, `src/pages/ColorEditorPage.tsx`, `src/pages/StudioPage.tsx`, `README.md`, `.gitignore`
+- **Change made:**
+  - Added Node built-in test runner pipeline (`npm test` -> `tsc -p tsconfig.test.json && node tests/prepare-test-dist.mjs && node --test tests/*.test.mjs`) covering 13 unit & asset integrity tests across OTP auth, server AI fallback handlers, core photography/enhancer services, and `public/poses` + `public/samples` integrity.
+  - Added descriptive `aria-label` attributes to enhancer/color grading sliders, split-compare wipe slider, Pro/Night/Exposure/Contrast/Optical Crop Zoom sliders, and `htmlFor="studio-camera-select"` on the camera source selector.
+  - Added `README.md` documenting setup, scripts, `.env`, and architecture; updated `.gitignore` for `.test-dist` and `tsconfig.tsbuildinfo`.
+- **Reason for modification:** Establish repeatable automated verification (`npm test`), strengthen screen-reader accessibility across controls, and provide clear project documentation.
+- **Existing feature affected:** None broken (all features preserved; controls and build unchanged).
+- **Test result:** `npm test` (13 passed, 0 failed, 0 skipped), `npx tsc --noEmit` (exit code `0`), and `npm run build` (`tsc -b && vite build`, exit code `0`).
+
 ---
 
 ## Feature Classification Matrix
@@ -87,24 +101,25 @@
 | Landing Page & 3D Camera Hero (`/` — `LandingPage`, `CinematicHero`, `HeroCameraScene`) | **Improved** | Lazy-loaded `HeroCameraScene` + off-screen `frameloop` pause; verified in `tsc` & `vite build` (`dist/assets/HeroCameraScene-*.js`). Visual browser inspection not run. |
 | Ambient Backdrop & Animated Stat Cards (`AmbientBackdrop`, `AnimatedStatCard`) | **Preserved** | Unmodified; verified in `tsc` & `vite build`. |
 | Navigation Bar (`Navbar`) | **Improved** | Added ARIA attributes & `Escape` close; verified in `tsc` & `vite build`. |
-| Live Camera Studio, Tap-to-Focus & Mobile Sun Brightness Slider (`StudioPage`) | **Fixed** | Added **Retake** button, shutter guard on preview, **Flip Lens** button, and `OverconstrainedError` fallback. `tsc` & `vite build` passed; live WebRTC hardware not tested in browser. |
-| Pro Mode (ISO, Shutter, Kelvin, Saturation) & Night Mode (Multi-Frame Stacking) (`StudioPage`) | **Preserved** | Unmodified in audit pass (Retake fix integrates cleanly); `tsc` & `vite build` passed; live camera stacking not tested in browser. |
+| Live Camera Studio, Tap-to-Focus & Mobile Sun Brightness Slider (`StudioPage`) | **Improved** | Added **Retake** button, shutter guard on preview, **Flip Lens** button, `OverconstrainedError` fallback, `aria-label` on range sliders, and `htmlFor` on camera select. `tsc` & `vite build` passed; live WebRTC hardware not tested in browser. |
+| Pro Mode (ISO, Shutter, Kelvin, Saturation) & Night Mode (Multi-Frame Stacking) (`StudioPage`) | **Preserved** | Unmodified logic with added slider `aria-label`s; `tsc` & `vite build` passed; live camera stacking not tested in browser. |
 | Live Movement Detection (`motionDetector.ts`) | **Preserved** | Unmodified; verified in `tsc` & `vite build`. |
-| AI Photo Enhancer & Color Studio (`/editor` — `ColorEditorPage`, `ColorGradingPanel`, `colorGrading.ts`) | **Fixed** | Added error handling & `FileReader.onerror` in `ColorEditorPage.tsx`; verified in `tsc` & `vite build`. |
-| 21-Pose Library & Lightbox (`PhotoSuggestionsBrowser`, `photoSuggestions.ts`, `public/poses/*`) | **Improved** | Added dialog ARIA attributes; verified 21 pose files & 4 sample files copied into `dist/`. |
-| Requirement-Based AI Framing & Angle Coach (`AIGuidancePlanner`, `guidanceService.ts`, `guidanceHandler.js`) | **Preserved** | Tested `POST /api/guidance` via live Express server (`fallback` mode active without `GEMINI_API_KEY`). |
-| AI Vision Analysis & Telemetry (`geminiService.ts`, `pixelAnalyzer.ts`, `geminiHandler.js`, `AnalysisLabPage`) | **Fixed** | Unified `/api/analyze` fallback status in `server/index.js` and tested `POST /api/analyze` + `GET /api/health` on live Express server (`aiConfigured: false` when `GEMINI_API_KEY` is empty). |
-| AI Assistant Chatbot (`AIChatbotWidget`, `chatService.ts`, `chatHandler.js`) | **Preserved** | Tested `POST /api/chat` on live Express server (`fallback` mode active without `GEMINI_API_KEY`). |
-| OTP Sign In (`SignInPage`, `otpAuthHandler.js`, `authSession.ts`) | **Preserved** | Tested full HTTP flow on live Express server: `POST /api/auth/send-otp` -> `POST /api/auth/verify-otp` -> `GET /api/auth/session` (`ok: true, authenticated: true`). |
+| AI Photo Enhancer & Color Studio (`/editor` — `ColorEditorPage`, `ColorGradingPanel`, `colorGrading.ts`) | **Improved** | Added `FileReader.onerror`, session sync fix, slider `aria-label`s, and unit tests for all 5 AI filters (`computeAiPhotoEnhancement`). Verified in `npm test`, `tsc`, & `vite build`. |
+| 21-Pose Library & Lightbox (`PhotoSuggestionsBrowser`, `photoSuggestions.ts`, `public/poses/*`) | **Improved** | Added dialog ARIA attributes & automated integrity tests verifying all 21 unique pose entries and files in `public/poses/`. |
+| Requirement-Based AI Framing & Angle Coach (`AIGuidancePlanner`, `guidanceService.ts`, `guidanceHandler.js`) | **Preserved** | Verified via unit tests (`buildOpticalGuidancePlan`, `handleGuidance` fallback) and Express server `POST /api/guidance`. |
+| AI Vision Analysis & Telemetry (`geminiService.ts`, `pixelAnalyzer.ts`, `geminiHandler.js`, `AnalysisLabPage`) | **Improved** | Unified `/api/analyze` fallback status and verified via unit tests (`buildTelemetryCoaching`, `analyzeWithServerGemini`, `getGeminiStatus`) + `POST /api/analyze`. |
+| AI Assistant Chatbot (`AIChatbotWidget`, `chatService.ts`, `chatHandler.js`) | **Preserved** | Verified via unit tests (`buildSmartTroubleshootingReply`, `handleChatMessage` fallback) and `POST /api/chat`. |
+| OTP Sign In (`SignInPage`, `otpAuthHandler.js`, `authSession.ts`) | **Preserved** | Verified via 4 dedicated OTP/session unit tests (validation, 30s cooldown, 5-attempt lockout, HMAC token, replay protection) + Express HTTP flow. |
 | Production Express Server (`server/index.js`) | **Fixed** | Fixed Express 5 `*` route crash (`/{*splat}`); tested `GET /`, `GET /studio`, and all `/api/*` routes live on port `8799`. |
 | Real Cloud Gemini Vision / Resend / Twilio Delivery | **Not tested** | `.env` currently has `GEMINI_API_KEY` empty (`aiConfigured: false`) and no `RESEND_API_KEY` / `TWILIO_*` credentials configured, so cloud provider paths were not executed against live external APIs. |
 
 ---
 
-## Automated Verification Results (Post-Final Edit)
-1. `npx tsc --noEmit` — Exit code `0` (0 TypeScript errors).
-2. `npm run build` — Exit code `0`; built `dist/` with lazy chunks (`index` chunk `92.68 kB` / `29.66 kB` gzip) and copied all `21` files in `dist/poses/` and `4` files in `dist/samples/`.
-3. End-to-end Express server HTTP smoke test (`node server/index.js` on `127.0.0.1:8799`):
+## Automated Verification Results
+1. `npm test` — Exit code `0` (`13` passed, `0` failed, `0` skipped via `tsc -p tsconfig.test.json && node tests/prepare-test-dist.mjs && node --test tests/*.test.mjs`).
+2. `npx tsc --noEmit` — Exit code `0` (0 TypeScript errors).
+3. `npm run build` — Exit code `0`; built `dist/` with lazy chunks (`index` chunk `92.68 kB` / `29.66 kB` gzip) and all static pose/sample assets.
+4. End-to-end Express server HTTP smoke test (`node server/index.js` on `127.0.0.1:8799`, prior pass):
    - `GET /` -> `200`
    - `GET /studio` (SPA fallback) -> `200`
    - `GET /api/health` -> `{ status: 'ok', aiConfigured: false, model: 'gemini-2.5-flash' }`

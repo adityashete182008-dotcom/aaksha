@@ -1314,6 +1314,7 @@ export function StudioPage({
                     min={70}
                     max={145}
                     value={proSaturation}
+                    aria-label="Pro mode saturation"
                     onChange={(e) => setProSaturation(Number(e.target.value))}
                     className="mt-1 w-full accent-emerald-400"
                   />
@@ -1370,6 +1371,7 @@ export function StudioPage({
                     min={10}
                     max={60}
                     value={nightShadowBoost}
+                    aria-label="Night mode low-light shadow lift"
                     onChange={(e) => setNightShadowBoost(Number(e.target.value))}
                     className="w-full accent-[#A855F7]"
                   />
@@ -1691,8 +1693,11 @@ export function StudioPage({
             <div className="space-y-4">
               {devices.length > 1 && (
                 <div>
-                  <label className="mb-1.5 block text-xs text-white/65">Camera Lens Source</label>
+                  <label htmlFor="studio-camera-select" className="mb-1.5 block text-xs text-white/65">
+                    Camera Lens Source
+                  </label>
                   <select
+                    id="studio-camera-select"
                     value={selectedDeviceId}
                     onChange={(e) => {
                       setSelectedDeviceId(e.target.value);
@@ -1730,6 +1735,7 @@ export function StudioPage({
                   max={MAX_BRIGHTNESS}
                   step={2}
                   value={exposureBias}
+                  aria-label="Live camera brightness trim"
                   onChange={(e) => setExposureBias(Number(e.target.value))}
                   className="w-full accent-[#FFB36B]"
                 />
@@ -1769,6 +1775,7 @@ export function StudioPage({
                   min={75}
                   max={135}
                   value={contrastBias}
+                  aria-label="Studio contrast curve"
                   onChange={(e) => setContrastBias(Number(e.target.value))}
                   className="w-full accent-[#A855F7]"
                 />
@@ -1788,6 +1795,7 @@ export function StudioPage({
                   max={2.4}
                   step={0.1}
                   value={digitalZoom}
+                  aria-label="Optical crop zoom"
                   onChange={(e) => setDigitalZoom(Number(e.target.value))}
                   className="w-full accent-[#FFB36B]"
                 />

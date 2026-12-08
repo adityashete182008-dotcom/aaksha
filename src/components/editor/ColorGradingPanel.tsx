@@ -199,6 +199,7 @@ export function ColorGradingPanel({
                   max={s.max}
                   step={s.step ?? 1}
                   value={value}
+                  aria-label={s.label}
                   onChange={(e) => updateField(s.key, Number(e.target.value))}
                   className="aaksha-slider w-full"
                   style={{
@@ -309,6 +310,7 @@ export function ColorGradingPanel({
                   max={s.max}
                   step={s.step ?? 1}
                   value={value}
+                  aria-label={s.label}
                   onChange={(e) => updateField(s.key, Number(e.target.value))}
                   className="aaksha-slider w-full"
                   style={{
